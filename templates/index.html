@@ -3,27 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail de Certification Officiel</title>
+    <title>Générateur de Certificat Officiel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #050505;
-            --surface: rgba(15, 15, 20, 0.65);
-            --border: rgba(255, 255, 255, 0.08);
-            --primary: #8b5cf6;
-            --primary-hover: #7c3aed;
+            --bg-color: #030305;
+            --surface: rgba(12, 12, 16, 0.45);
+            --border: rgba(255, 255, 255, 0.05);
             --gold: #d4af37;
-            --gold-light: #f3e5ab;
-            --secondary: #3b82f6;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --gold-light: #f9e596;
+            --gold-dark: #aa8c2c;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            margin: 0;
-            padding: 2rem 1rem;
             min-height: 100vh;
             background-color: var(--bg-color);
             font-family: 'Inter', sans-serif;
@@ -34,98 +36,93 @@
             overflow-x: hidden;
             overflow-y: auto;
             perspective: 1000px;
-            box-sizing: border-box;
+            padding: 2rem 1rem;
         }
 
-        /* Animated Grid Background */
-        .grid-bg {
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background-image: 
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 40px 40px;
-            transform: rotateX(60deg) translateY(-100px) translateZ(-200px);
-            animation: gridMove 20s linear infinite;
+        /* -------------------------------------
+           PREMIUM BACKGROUND ANIMATIONS
+           ------------------------------------- */
+        #canvas-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
             z-index: 0;
             pointer-events: none;
         }
 
-        @keyframes gridMove {
-            0% { transform: rotateX(60deg) translateY(0) translateZ(-200px); }
-            100% { transform: rotateX(60deg) translateY(40px) translateZ(-200px); }
-        }
-
-        /* Luxury Glowing Orbs */
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.4;
+        .ambient-light {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
             z-index: 1;
-            animation: floatOrb 15s infinite ease-in-out alternate;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
+            animation: pulseLight 10s ease-in-out infinite alternate;
         }
 
-        .orb-1 {
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(139,92,246,0.8) 0%, rgba(139,92,246,0) 70%);
-            top: -100px;
-            left: -100px;
+        @keyframes pulseLight {
+            0% { opacity: 0.7; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.1); }
         }
 
-        .orb-2 {
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(212,175,55,0.4) 0%, rgba(212,175,55,0) 70%); /* Gold */
-            bottom: -150px;
-            right: -100px;
-            animation-delay: -5s;
-        }
-
-        .orb-3 {
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, rgba(59,130,246,0.6) 0%, rgba(59,130,246,0) 70%);
-            top: 40%;
-            left: 50%;
-            animation-delay: -10s;
-        }
-
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-            33% { transform: translate(30px, -50px) scale(1.1) rotate(120deg); }
-            66% { transform: translate(-20px, 30px) scale(0.9) rotate(240deg); }
-            100% { transform: translate(10px, 10px) scale(1.05) rotate(360deg); }
-        }
-
-        /* Premium Glassmorphic Container */
-        .container {
+        /* -------------------------------------
+           GLASSMORPHIC CARD WITH GLOWING BORDER
+           ------------------------------------- */
+        .container-wrapper {
             position: relative;
             z-index: 10;
+            width: 100%;
+            max-width: 520px;
+            animation: fadeUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            opacity: 0;
+            transform: translateY(40px);
+            transform-style: preserve-3d;
+        }
+
+        /* Animated glowing gradient border */
+        .container-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 1.6rem;
+            background: conic-gradient(from 0deg, transparent 0%, rgba(212, 175, 55, 0.1) 25%, var(--gold) 50%, rgba(212, 175, 55, 0.1) 75%, transparent 100%);
+            z-index: -1;
+            animation: rotateGlow 8s linear infinite;
+            filter: blur(4px);
+            opacity: 0.6;
+            transition: opacity 0.5s ease;
+        }
+
+        .container-wrapper:hover::before {
+            opacity: 1;
+            filter: blur(8px);
+            background: conic-gradient(from 0deg, transparent 0%, rgba(212, 175, 55, 0.3) 25%, var(--gold-light) 50%, rgba(212, 175, 55, 0.3) 75%, transparent 100%);
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .container {
             background: var(--surface);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--border);
-            border-top: 1px solid rgba(255,255,255,0.15);
-            border-left: 1px solid rgba(255,255,255,0.15);
-            padding: 3.5rem;
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 3.5rem 3rem;
             border-radius: 1.5rem;
             box-shadow: 
-                0 30px 60px -12px rgba(0, 0, 0, 0.8),
-                0 0 0 1px rgba(255,255,255,0.03) inset;
-            width: 100%;
-            max-width: 500px;
-            box-sizing: border-box;
+                0 40px 80px -20px rgba(0, 0, 0, 0.9),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.02);
             text-align: center;
-            transform: translateY(30px);
-            opacity: 0;
-            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
-            transform-style: preserve-3d;
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         @keyframes fadeUp {
@@ -135,59 +132,88 @@
             }
         }
 
+        /* -------------------------------------
+           TYPOGRAPHY & ICONS
+           ------------------------------------- */
         .icon-header {
             margin-bottom: 1.5rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 64px;
-            height: 64px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
-            background: rgba(212, 175, 55, 0.1);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.02));
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            box-shadow: 
+                0 0 30px rgba(212, 175, 55, 0.2),
+                inset 0 0 20px rgba(212, 175, 55, 0.1);
+            position: relative;
+        }
+
+        .icon-header::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            animation: ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
         }
 
         .icon-header svg {
-            width: 32px;
-            height: 32px;
-            color: var(--gold);
+            width: 34px;
+            height: 34px;
+            color: var(--gold-light);
+            filter: drop-shadow(0 0 8px rgba(212,175,55,0.5));
         }
 
         h1 {
-            margin-top: 0;
             font-family: 'Playfair Display', serif;
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #fff 0%, var(--gold-light) 100%);
+            font-size: 2.4rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(to right, #ffffff, var(--gold-light), #ffffff);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 0.02em;
+            animation: shineText 6s linear infinite;
+            letter-spacing: 0.03em;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
         }
 
         p {
             color: var(--text-muted);
             margin-bottom: 2.5rem;
-            font-size: 0.95rem;
+            font-size: 1rem;
             line-height: 1.6;
             font-weight: 300;
         }
 
+        /* -------------------------------------
+           FORM ELEMENTS
+           ------------------------------------- */
         .form-group {
             text-align: left;
-            margin-bottom: 2rem;
+            margin-bottom: 2.2rem;
             position: relative;
         }
 
         label {
             display: block;
-            margin-bottom: 0.75rem;
-            font-weight: 500;
-            font-size: 0.9rem;
-            color: #cbd5e1;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #d1d5db;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.1em;
             transition: color 0.3s ease;
         }
 
@@ -199,278 +225,451 @@
 
         .input-icon {
             position: absolute;
-            left: 1.2rem;
-            width: 20px;
-            height: 20px;
-            color: var(--text-muted);
-            transition: color 0.3s ease;
+            left: 1.25rem;
+            width: 22px;
+            height: 22px;
+            color: rgba(255,255,255,0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         input[type="text"] {
             width: 100%;
-            padding: 1.1rem 1.1rem 1.1rem 3.2rem;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 0.75rem;
-            font-size: 1.05rem;
+            padding: 1.25rem 1.25rem 1.25rem 3.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1rem;
+            font-size: 1.1rem;
             color: white;
             outline: none;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-sizing: border-box;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             font-family: inherit;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
         }
 
         input[type="text"]::placeholder {
-            color: rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.15);
+            font-weight: 300;
         }
 
         input[type="text"]:focus {
             border-color: var(--gold);
+            background: rgba(0, 0, 0, 0.5);
             box-shadow: 
-                0 0 0 3px rgba(212, 175, 55, 0.15), 
-                0 0 20px rgba(212, 175, 55, 0.1);
-            background: rgba(0, 0, 0, 0.6);
+                inset 0 2px 10px rgba(0,0,0,0.5),
+                0 0 0 4px rgba(212, 175, 55, 0.1), 
+                0 0 25px rgba(212, 175, 55, 0.2);
+            transform: translateY(-2px);
         }
 
         input[type="text"]:focus + .input-icon,
         .form-group:focus-within label {
-            color: var(--gold);
+            color: var(--gold-light);
+            filter: drop-shadow(0 0 5px rgba(212,175,55,0.4));
         }
 
+        /* -------------------------------------
+           BUTTON
+           ------------------------------------- */
         button {
             width: 100%;
-            background: linear-gradient(135deg, var(--gold), #b8860b);
-            color: #000;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+            background-size: 200% auto;
+            color: #111;
             border: none;
-            padding: 1.1rem;
-            border-radius: 0.75rem;
-            font-size: 1.05rem;
-            font-weight: 600;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
             position: relative;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            box-shadow: 
+                0 10px 25px -5px rgba(212, 175, 55, 0.4),
+                inset 0 2px 0 rgba(255,255,255,0.4);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
+            gap: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         button svg {
-            width: 20px;
-            height: 20px;
-            transition: transform 0.3s ease;
+            width: 22px;
+            height: 22px;
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        button::before {
+        button::after {
             content: '';
             position: absolute;
             top: 0;
             left: -100%;
-            width: 100%;
+            width: 50%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transform: skewX(-20deg);
             transition: left 0.7s ease;
         }
 
         button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
-            background: linear-gradient(135deg, #e5c158, var(--gold));
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 
+                0 15px 35px -5px rgba(212, 175, 55, 0.6),
+                0 0 20px rgba(212, 175, 55, 0.4);
+            background-position: right center;
+            color: #000;
         }
 
         button:hover svg {
-            transform: translateX(3px);
+            transform: translateX(5px) scale(1.1);
         }
 
-        button:hover::before {
-            left: 100%;
+        button:hover::after {
+            left: 200%;
         }
 
         button:active {
-            transform: translateY(1px);
+            transform: translateY(1px) scale(0.98);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
         }
         
+        /* -------------------------------------
+           LOADING & FOOTER
+           ------------------------------------- */
         .loading {
             display: none;
             margin-top: 1.5rem;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             color: var(--gold-light);
             font-weight: 500;
-            animation: pulse 1.5s infinite;
+            letter-spacing: 0.05em;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
-            50% { opacity: 0.5; text-shadow: none; }
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
         }
 
         .footer-note {
-            margin-top: 2rem;
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.3);
+            margin-top: 2.5rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.25);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.4rem;
+            gap: 0.5rem;
+            font-weight: 400;
         }
 
         .footer-note svg {
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
+            color: var(--gold-dark);
         }
 
-        /* Subtle glowing dots in the background */
-        .stars {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            background-image: 
-                radial-gradient(1.5px 1.5px at 20px 30px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 40px 70px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 50px 160px, rgba(212,175,55,0.8), rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 90px 40px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 130px 80px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 160px 120px, rgba(139,92,246,0.8), rgba(0,0,0,0));
-            background-repeat: repeat;
-            background-size: 250px 250px;
-            opacity: 0.2;
-            animation: starsMove 150s linear infinite;
-        }
-
-        @keyframes starsMove {
-            from { background-position: 0 0; }
-            to { background-position: -10000px 5000px; }
-        }
-
-        /* Mobile Responsiveness */
+        /* -------------------------------------
+           MOBILE RESPONSIVE
+           ------------------------------------- */
         @media (max-width: 600px) {
             .container {
-                padding: 2rem 1.5rem;
-                border-radius: 1.25rem;
+                padding: 2.5rem 1.5rem;
             }
+            h1 { font-size: 1.8rem; }
+            p { font-size: 0.9rem; margin-bottom: 2rem; }
+            .icon-header { width: 60px; height: 60px; margin-bottom: 1rem; }
+            .icon-header svg { width: 28px; height: 28px; }
+            input[type="text"] { font-size: 1rem; padding: 1rem 1rem 1rem 3rem; }
+            button { font-size: 1rem; padding: 1.1rem; }
+            .container-wrapper::before { inset: -1px; } /* Thinner border on mobile */
+        }
 
-            .icon-header {
-                width: 50px;
-                height: 50px;
-                margin-bottom: 1rem;
-            }
+        /* -------------------------------------
+           SUCCESS NOTIFICATION (TOAST)
+           ------------------------------------- */
+        .toast-notification {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 25, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 1rem;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 20px rgba(212, 175, 55, 0.15);
+            z-index: 1000;
+            width: 90%;
+            max-width: 450px;
+            transition: bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
 
-            .icon-header svg {
-                width: 24px;
-                height: 24px;
-            }
+        .toast-notification.show {
+            bottom: 30px;
+        }
 
-            h1 {
-                font-size: 1.6rem;
-            }
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--gold-light);
+        }
 
-            p {
-                font-size: 0.85rem;
-                margin-bottom: 2rem;
-            }
+        .toast-content {
+            text-align: left;
+        }
 
-            input[type="text"] {
-                padding: 1rem 1rem 1rem 3rem;
-                font-size: 0.95rem;
-            }
+        .toast-title {
+            color: var(--gold-light);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
 
-            .input-icon {
-                left: 1rem;
-                width: 18px;
-                height: 18px;
-            }
-
-            button {
-                padding: 1rem;
-                font-size: 1rem;
-            }
+        .toast-desc {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+            line-height: 1.4;
         }
     </style>
 </head>
 <body>
-    <div class="grid-bg"></div>
-    <div class="stars"></div>
-    
-    <!-- Animated background elements -->
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
 
-    <div class="container">
-        <div class="icon-header">
-            <svg xmlns="http://www.w3.org/-svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+    <!-- Ambient lighting and interactive particle canvas -->
+    <div class="ambient-light"></div>
+    <canvas id="canvas-particles"></canvas>
+
+    <!-- Success Toast Notification -->
+    <div id="successToast" class="toast-notification">
+        <div class="toast-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="24" height="24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
         </div>
-        
-        <h1>Délivrance Officielle</h1>
-        <p>Générez un certificat de participation certifié en qualité haute résolution (PDF).</p>
-        
-        <form id="certForm" action="/generate" method="POST">
-            <div class="form-group">
-                <label for="name">Identité du participant</label>
-                <div class="input-wrapper">
-                    <input type="text" id="name" name="name" placeholder="Ex: ALHASSANE BANGOURA" required autocomplete="off">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                </div>
+        <div class="toast-content">
+            <div class="toast-title">Certificat Téléchargé !</div>
+            <div class="toast-desc">Le PDF a été généré avec succès. Veuillez vérifier le dossier <strong>Téléchargements</strong> (ou Downloads) de votre appareil.</div>
+        </div>
+    </div>
+
+    <div class="container-wrapper">
+        <div class="container">
+            <div class="icon-header">
+                <!-- Premium Star/Award Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+                </svg>
             </div>
             
-            <button type="submit" id="submitBtn">
-                <span>Générer le document</span>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                </svg>
-            </button>
-            <div id="loadingMsg" class="loading">Création sécurisée de votre certificat...</div>
-        </form>
+            <h1>Délivrance Officielle</h1>
+            <p>Générez un certificat de participation authentifié en qualité très haute résolution (PDF).</p>
+            
+            <form id="certForm" action="/generate" method="POST">
+                <div class="form-group">
+                    <label for="name">Identité du participant</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="name" name="name" placeholder="Ex: ALHASSANE BANGOURA" required autocomplete="off">
+                        <!-- User outline icon -->
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <button type="submit" id="submitBtn">
+                    <span>Générer le document</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                    </svg>
+                </button>
+                <div id="loadingMsg" class="loading">Création sécurisée en cours<span class="loading-dots"></span></div>
+            </form>
 
-        <div class="footer-note">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-            </svg>
-            Connexion chiffrée & Génération locale
+            <div class="footer-note">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                </svg>
+                Cryptage de bout en bout • Génération sans stockage
+            </div>
         </div>
     </div>
 
     <script>
+        // ----------------------------------------------------
+        // FORM SUBMISSION & BUTTON ANIMATION LOGIC
+        // ----------------------------------------------------
         const form = document.getElementById('certForm');
         const submitBtn = document.getElementById('submitBtn');
         const loadingMsg = document.getElementById('loadingMsg');
         const btnText = submitBtn.querySelector('span');
+        const successToast = document.getElementById('successToast');
 
-        // Dynamic 3D tilt effect on mouse move
-        const container = document.querySelector('.container');
-        document.addEventListener('mousemove', (e) => {
-            const xAxis = (window.innerWidth / 2 - e.pageX) / 60;
-            const yAxis = (window.innerHeight / 2 - e.pageY) / 60;
-            container.style.transform = `translateY(0) rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
-        });
-        
-        document.addEventListener('mouseleave', () => {
-            container.style.transform = `translateY(0) rotateY(0deg) rotateX(0deg)`;
-        });
-
-        form.addEventListener('submit', () => {
-            if(document.getElementById('name').value.trim() !== '') {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent normal form submission
+            
+            const nameInput = document.getElementById('name').value.trim();
+            if(nameInput !== '') {
+                // UI Loading State
                 submitBtn.style.pointerEvents = 'none';
-                submitBtn.style.opacity = '0.8';
-                btnText.innerHTML = 'Traitement...';
+                submitBtn.style.opacity = '0.7';
+                submitBtn.style.transform = 'scale(0.98)';
+                btnText.innerHTML = 'Traitement en cours';
                 loadingMsg.style.display = 'block';
                 
-                setTimeout(() => {
+                try {
+                    // Make AJAX request to generate PDF
+                    const formData = new FormData(form);
+                    const response = await fetch('/generate', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (response.ok) {
+                        // Extract filename from Content-Disposition header if possible
+                        const contentDisposition = response.headers.get('Content-Disposition');
+                        let filename = 'certificat.pdf';
+                        if (contentDisposition && contentDisposition.indexOf('attachment') !== -1) {
+                            const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                            const matches = filenameRegex.exec(contentDisposition);
+                            if (matches != null && matches[1]) { 
+                                filename = matches[1].replace(/['"]/g, '');
+                            }
+                        }
+
+                        // Create blob and trigger download
+                        const blob = await response.blob();
+                        const downloadUrl = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = downloadUrl;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(downloadUrl);
+                        a.remove();
+
+                        // Show Success Toast
+                        successToast.classList.add('show');
+                        setTimeout(() => {
+                            successToast.classList.remove('show');
+                        }, 6000); // Hide toast after 6 seconds
+                    } else {
+                        alert("Une erreur est survenue lors de la génération.");
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    alert("Impossible de contacter le serveur.");
+                } finally {
+                    // Reset UI State
                     submitBtn.style.pointerEvents = 'auto';
                     submitBtn.style.opacity = '1';
+                    submitBtn.style.transform = 'scale(1)';
                     btnText.innerHTML = 'Générer le document';
                     loadingMsg.style.display = 'none';
                     form.reset();
-                }, 3500);
+                }
             }
         });
+
+        // ----------------------------------------------------
+        // DYNAMIC 3D TILT EFFECT FOR THE CARD
+        // ----------------------------------------------------
+        const wrapper = document.querySelector('.container-wrapper');
+        const container = document.querySelector('.container');
+        
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth > 768) {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+                wrapper.style.transform = `translateY(0) rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            }
+        });
+        
+        document.addEventListener('mouseleave', () => {
+            wrapper.style.transform = `translateY(0) rotateY(0deg) rotateX(0deg)`;
+        });
+
+        // ----------------------------------------------------
+        // MESMERIZING CANVAS PARTICLE BACKGROUND (GOLD DUST)
+        // ----------------------------------------------------
+        const canvas = document.getElementById('canvas-particles');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * -0.5 - 0.1; // Float slowly upwards
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Reset particle to bottom if it goes off screen
+                if (this.y < 0 || this.x < 0 || this.x > canvas.width) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`; // Gold color
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 8000;
+            // Cap particles for performance
+            if (numberOfParticles > 200) numberOfParticles = 200;
+            
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
     </script>
 </body>
 </html>

@@ -34,6 +34,10 @@ def generate_certificate(participant_name: str) -> str:
     - Adapte automatiquement la taille du texte pour les noms longs.
     - Centre parfaitement le texte.
     """
+    # Formatage du nom pour les polices cursives (Ex: ALHASSANE -> Alhassane)
+    # Les polices cursives s'affichent mal si tout est en majuscule.
+    participant_name = participant_name.title()
+    
     # Chemins des fichiers
     template_path = os.path.join('static', 'certificate_template.png')
     if not os.path.exists(template_path):

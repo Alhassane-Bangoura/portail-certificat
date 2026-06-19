@@ -393,14 +393,13 @@
         }
 
         /* -------------------------------------
-           SUCCESS NOTIFICATION (TOAST)
+           SUCCESS NOTIFICATION (TOAST) - TOP LEFT
            ------------------------------------- */
         .toast-notification {
             position: fixed;
-            bottom: -100px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(20, 20, 25, 0.95);
+            top: -150px;        /* Starts completely hidden ABOVE the screen */
+            left: 20px;
+            background: rgba(20, 20, 25, 0.97);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(212, 175, 55, 0.4);
@@ -410,14 +409,14 @@
             align-items: center;
             gap: 1rem;
             box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 20px rgba(212, 175, 55, 0.15);
-            z-index: 1000;
-            width: 90%;
-            max-width: 450px;
-            transition: bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 9999;
+            width: calc(100% - 40px);
+            max-width: 380px;
+            transition: top 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .toast-notification.show {
-            bottom: 30px;
+            top: 20px;          /* Slides down into view from top-left */
         }
 
         .toast-icon {

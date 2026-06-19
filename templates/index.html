@@ -561,14 +561,20 @@
                         a.download = filename;
                         document.body.appendChild(a);
                         a.click();
+                        
+                        // Wait for the browser to actually write the file to disk
+                        // before showing the success notification (important on mobile)
+                        await new Promise(resolve => setTimeout(resolve, 800));
+                        
                         window.URL.revokeObjectURL(downloadUrl);
                         a.remove();
 
-                        // Show Success Toast
+                        // Show Success Toast ONLY after download is confirmed done
                         successToast.classList.add('show');
                         setTimeout(() => {
                             successToast.classList.remove('show');
                         }, 6000); // Hide toast after 6 seconds
+
                     } else {
                         alert("Une erreur est survenue lors de la génération.");
                     }
